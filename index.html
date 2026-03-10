@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>레만살(원제작자:안해) - 강화 업데이트</title>
+    <style>
+        /* 기존 디자인 스타일 유지 */
+        :root {
+            --primary: #2dd4bf;
+            --secondary: #60a5fa; --accent: #fbbf24; --hunt: #f43f5e;
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #334155;
+            --text-dim: #64748b; --border: #e2e8f0;
+            --input-bg: #ffffff;
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: rgba(30, 41, 59, 0.95);
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+            --border: #334155;
+            --input-bg: #1e293b;
+        }
+
+        body { 
+            font-family: 'Pretendard', sans-serif;
+            background: var(--bg-gradient); 
+            background-attachment: fixed; color: var(--text-main); 
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; margin: 0; padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px; left: 20px; z-index: 1000;
+            padding: 10px 15px; border-radius: 50px; border: none;
+            background: var(--card-bg); color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer;
+            font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 5px;
+            border: 1px solid var(--border); transition: all 0.3s;
+        }
+
+        .container { max-width: 1200px; width: 100%; display: flex; flex-direction: column; gap: 20px; }
+        .top-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .bottom-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .card { 
+            background: var(--card-bg);
+            padding: 25px; border-radius: 24px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.1);
+            display: flex; flex-direction: column; box-sizing: border-box;
+            transition: background 0.3s, border 0.3s;
+        }
+        .big-card { min-height: 720px; }
+
+        h2 { text-align: center; margin: 0 0 15px 0; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .input-group { display: flex; flex-direction: column; margin-bottom: 10px; }
+        .full-span { grid-column: span 2; }
+
+        label { display: block; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 3px; font-weight: 600; }
+        input, select { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 10px; box-sizing: border-box; font-size: 0.85rem; transition: all 0.2s; background-color: var(--input-bg); color: var(--text-main); }
+        input:focus { border-color: var(--secondary); outline: none; }
+        
+        .result-container { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; border: 2px solid rgba(0,0,0,0.05); }
+
+        .exp-theme { background: linear-gradient(145deg, var(--card-bg), rgba(13, 148, 136, 0.1)); border-color: rgba(13, 148, 136, 0.2); }
+        .reborn-theme { background: linear-gradient(145deg, var(--card-bg), rgba(37, 99, 235, 0.1)); border-color: rgba(37, 99, 235, 0.2); }
+        .hunt-theme { background: linear-gradient(145deg, var(--card-bg), rgba(225, 29, 72, 0.1)); border-color: rgba(225, 29, 72, 0.2); }
+
+        .result-item { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .result-item:last-child { border-bottom: none; padding-bottom: 0; }
+        
+        .result-label { font-size: 0.85rem; color: var(--text-main); font-weight: 700; transition: color 0.3s; opacity: 0.8; }
+        .result-val { font-size: 1.15rem; font-weight: 900; }
+
+        .val-exp { color: #2dd4bf; }
+        .val-reborn { color: #60a5fa; }
+        .val-hunt { color: #fb7185; }
+        .finish-text { color: #f59e0b; font-size: 1rem; }
+
+        .sub-info { font-size: 0.75rem; font-weight: 600; color: #a78bfa; margin-top: 2px; }
+        .footer { margin-top: 40px; color: var(--text-dim); font-size: 0.7rem; opacity: 0.6; text-align: center; width: 100%; }
+
+        .btn-move { display: inline-block; padding: 15px 30px; background-color: #f59e0b; color: white; text-decoration: none; border-radius: 15px; font-weight: 800; font-size: 1rem; box-shadow: 0 4px 0 #d97706; transition: all 0.1s; cursor: pointer; border: none; }
+        .btn-move:active { transform: translateY(3px); box-shadow: 0 1px 0 #d97706; }
+        .btn-blue { background-color: #3b82f6; box-shadow: 0 4px 0 #2563eb; }
+        .btn-blue:active { box-shadow: 0 1px 0 #2563eb; }
+
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
+        .modal-content { background-color: var(--card-bg); margin: 5% auto; padding: 25px; border-radius: 24px; width: 90%; max-width: 900px; max-height: 85vh; overflow-y: auto; position: relative; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        .close-modal { position: absolute; right: 20px; top: 15px; font-size: 28px; font-weight: bold; cursor: pointer; color: var(--text-dim); }
+        .close-modal:hover { color: var(--hunt); }
+        
+        .equip-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.85rem; }
+        .equip-table th, .equip-table td { border: 1px solid var(--border); padding: 12px; text-align: center; }
+        .equip-table th { background: rgba(0,0,0,0.05); font-weight: 800; }
+        .chaos-input { width: 80px; text-align: center; padding: 5px; border: 1px solid var(--border); border-radius: 5px; }
+        .chaos-res { font-weight: 800; color: #3b82f6; }
+
+        @media (max-width: 1000px) { .top-row, .bottom-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<button class="dark-mode-toggle" onclick="toggleDarkMode()" id="darkBtn">
+    <span id="darkIcon">🌙</span> <span id="darkText">야간 모드</span>
+</button>
+
+<div class="container">
+    <div class="top-row">
+        <div class="card big-card">
+            <h2 style="color: #2dd4bf;">🌿 경험치 계산기</h2>
+            <div class="input-group"><label>현재 레벨</label><input type="number" id="curLv" value="1" min="1" max="619" oninput="calculateAll()"></div>
+            <div class="input-group"><label>목표 레벨</label><input type="number" id="tarLv" value="1" min="1" max="620" oninput="calculateAll()"></div>
+            <div class="input-group"><label>분당 경험치 (억 단위)</label><input type="number" id="expMin" value="1" oninput="calculateAll()"></div>
+            <div class="input-group"><label>SP 보너스 (%)</label><input type="number" id="spBonus" value="0" oninput="calculateAll()"></div>
+            <div class="input-group">
+                <label style="color: #2dd4bf;">타임보스</label>
+                <select id="tamboSelect" onchange="calculateAll()">
+                    <option value="1">보상없음</option>
+                    <option value="1.125">900초</option>
+                    <option value="1.166">1200초</option>
+                    <option value="1.208">1500초</option>
+                </select>
+            </div>
+            <div class="result-container exp-theme">
+                <div class="result-item"><span class="result-label" id="resTimeLabel">⌛ 남은 사냥 시간</span><span id="resTime" class="result-val val-exp">0분</span></div>
+                <div class="result-item" style="background: rgba(245, 158, 11, 0.1); padding: 10px; border-radius: 12px; margin: 2px 0; border: 1px solid rgba(245, 158, 11, 0.3);">
+                    <span class="result-label">🏁 예상 종료 시간</span><span id="resFinishTime" class="result-val finish-text">-</span>
+                </div>
+                <div class="result-item"><span class="result-label">💎 획득 예정 SP</span><span id="resSP" class="result-val val-exp">0.00</span></div>
+            </div>
+        </div>
+
+     <div class="card big-card">
+            <h2 style="color: #60a5fa;">🔄 환생 플래너</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>현재 전직</label>
+                    <select id="pTier" onchange="calculateAll()">
+                        <option value="30">1차(30)</option><option value="70">2차(70)</option><option value="120">3차(120)</option>
+                        <option value="200">4차(200)</option><option value="300">5차(300)</option><option value="500">6차(500)</option>
+                        <option value="800">7차(800)</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>보유 SP</label><input type="number" id="pHasSp" value="0" oninput="calculateAll()"></div>
+                <div class="input-group"><label>분당 경험치 (억)</label><input type="number" id="pExpMin" value="1" oninput="calculateAll()"></div>
+                <div class="input-group"><label>SP 보너스(%)</label><input type="number" id="pSpBonus" value="0" oninput="calculateAll()"></div>
+                <div class="input-group"><label>하루 환생수</label><input type="number" id="pDailyCnt" value="1" oninput="calculateAll()"></div>
+                <div class="input-group"><label>최대레벨+OO</label><input type="number" id="pTrans" value="0" oninput="calculateAll()"></div>
+                <div class="input-group"><label>하루 시간(h)</label><input type="number" id="pDailyTime" value="1" oninput="calculateAll()"></div>
+                <div class="input-group"><label>목표 초월</label>
+                    <select id="pTransGoal" onchange="calculateAll()">
+                        <option value="0">선택안함</option>
+                        <option value="25000">초월 1</option><option value="50000">초월 2</option><option value="75000">초월 3</option>
+                        <option value="100000">초월 4</option><option value="125000">초월 5</option><option value="150000">초월 6</option>
+                        <option value="175000">초월 7</option><option value="200000">초월 8</option><option value="225000">초월 9</option>
+                        <option value="250000">초월10</option>
+                    </select>
+                </div>
+            </div>
+            
+    <div class="input-group">
+    <label style="color: #60a5fa;">타임보스 / 추가 SP</label>
+    <div style="display:flex; gap:10px; align-items:center;">
+        <select id="pTamboSelect" onchange="calculateAll()">
+            <option value="1">타임보스 없음</option>
+            <option value="1.125">900초</option>
+            <option value="1.166">1200초</option>
+            <option value="1.208">1500초</option>
+        </select>
+
+        <input type="number"
+               id="pAddSp"
+               value="0"
+               placeholder="추가 SP"
+               style="width:120px"
+               oninput="calculateAll()">
+    </div>
+</div>
+
+    <div class="result-container reborn-theme">
+        <div class="result-item">
+            <span class="result-label">💡 추천 환생 레벨</span>
+            <span id="resRebornLv" class="result-val val-reborn">Lv.1</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label" id="resRebornTimeLabel">⏱️ 회당 소요 시간</span>
+            <span id="resRebornTime" class="result-val val-reborn">-</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">💰 일일 획득량 (SP)</span>
+            <span id="resRebornSp" class="result-val val-reborn">-</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label" id="resNeedSpLabel">🚩 목표까지 남은 SP</span>
+            <span id="resNeedSp" class="result-val val-reborn" style="color:#ef4444;">-</span>
+        </div>
+
+        <div class="result-item">
+            <span class="result-label">✨ 부족한 SP</span>
+            <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                <span id="resLackSp" class="result-val val-reborn" style="color:#f97316;">-</span>
+                <span id="resNeedCntSub" class="sub-info"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="card big-card">
+            <h2 style="color: #fb7185;">⚔️ 사냥 효율</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>기본스킬 쿨타임</label><input type="number" id="hCd" value="0.9" step="0.1" oninput="calculateAll()"></div>
+                <div class="input-group"><label>쿨감율(max50)</label><input type="number" id="hCdr" value="50" oninput="calculateAll()"></div>
+                <div class="input-group"><label>현재 전직</label>
+                    <select id="hTier" onchange="calculateAll()">
+                        <option value="2">1차(2타)</option><option value="4">2차(4타)</option><option value="6">3차(6타)</option>
+                        <option value="8">4차(8타)</option><option value="12">5차(12타)</option><option value="18">6차(18타)</option>
+                        <option value="24">7차(24타)</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>추가타겟수</label><input type="number" id="hTrans" value="0" oninput="calculateAll()"></div>
+                <div class="input-group"><label>오라 레벨</label>
+                    <select id="hAura" onchange="calculateAll()">
+                        <option value="0">없음</option>
+                        <script>for(let i=1;i<=10;i++) document.write(`<option value="${i}">${i}단계</option>`);</script>
+                    </select>
+                </div>
+                <div class="input-group"><label>소울 레벨</label>
+                    <select id="hSoul" onchange="calculateAll()">
+                        <option value="0">없음</option>
+                        <script>for(let i=1;i<=10;i++) document.write(`<option value="${i}">${i}단계</option>`);</script>
+                    </select>
+                </div>
+                <div class="input-group"><label>스톤</label>
+                    <select id="hStone" onchange="calculateAll()">
+                        <option value="0">선택안함</option><option value="0.02">최하급</option><option value="0.04">하급</option>
+                        <option value="0.06">중급</option><option value="0.08">상급</option><option value="0.1">최상급</option>
+                    </select>
+                </div>
+                <div class="input-group"><label>1분당 처치수</label><input type="number" id="hActual" value="0" oninput="calculateAll()"></div>
+                <div class="full-span" style="margin-top: 10px;">
+                    <div class="input-group" style="flex-direction: row; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="hSkill2Check" onchange="toggleSkill2(); calculateAll();" style="width: 18px; height: 18px;">
+                        <label for="hSkill2Check" style="margin-bottom: 0; cursor: pointer; color: #fb7185; font-size: 0.85rem; font-weight: 800;">스킬2액티브</label>
+                    </div>
+                </div>
+                <div id="skill2Fields" class="full-span" style="display: none; background: var(--input-bg); padding: 15px; border-radius: 12px; border: 1px solid var(--border);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="input-group"><label>상급스킬쿨타임</label>
+                            <select id="hCd2" onchange="calculateAll()">
+                                <option value="0.97">0.97</option><option value="0.94">0.94</option><option value="0.91">0.91</option><option value="0.88">0.88</option><option value="0.85">0.85</option>
+                            </select>
+                        </div>
+                        <div class="input-group"><label>상급스킬타겟수</label><input type="number" id="hTarget2" value="4" oninput="calculateAll()"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="result-container hunt-theme">
+                <div class="result-item"><span class="result-label">🎯 현재 사냥 효율</span><span id="hEff" class="result-val val-hunt">0%</span></div>
+                <div class="result-item"><span class="result-label">🚀 분당 최대 처치</span><span id="hMax" class="result-val val-hunt">0마리</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-row">
+        <div class="card">
+            <h2 style="color: #818cf8;">⏱️ 시간 변환</h2>
+            <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+                <input type="number" id="tVal" oninput="cvtTime()" placeholder="값 입력">
+                <select id="tUnit" onchange="cvtTime()" style="width: 100px;">
+                    <option value="sec">초</option><option value="min" selected>분</option><option value="hour">시간</option><option value="day">일</option>
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                <div style="text-align:center; font-size:0.8rem; background:var(--input-bg); padding:10px; border-radius:12px; border:1px solid var(--border);">일<br><b id="vDay" style="color:#818cf8;">0</b></div>
+                <div style="text-align:center; font-size:0.8rem; background:var(--input-bg); padding:10px; border-radius:12px; border:1px solid var(--border);">시<br><b id="vHour" style="color:#818cf8;">0</b></div>
+                <div style="text-align:center; font-size:0.8rem; background:var(--input-bg); padding:10px; border-radius:12px; border:1px solid var(--border);">분<br><b id="vMin" style="color:#818cf8;">0</b></div>
+                <div style="text-align:center; font-size:0.8rem; background:var(--input-bg); padding:10px; border-radius:12px; border:1px solid var(--border);">초<br><b id="vSec" style="color:#818cf8;">0</b></div>
+            </div>
+        </div>
+        <div class="card nav-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+    <h2 style="color: #ff0000;">⚔️ 혼돈의주문서(초월)</h2>
+    <p style="font-size: 0.85rem; color: #ff0000; margin-bottom: 20px;">1~10% 효율 계산기</p>
+    <button onclick="openTransModal()" class="btn-move btn-red">효율 계산기 보기 ➔</button>
+</div>
+
+<div class="card nav-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+    <h2 style="color: #3b82f6;">⚔️ 혼돈의주문서(일반)</h2>
+    <p style="font-size: 0.85rem; color: #2563eb; margin-bottom: 20px;">1~10% 효율 계산기</p>
+    <button onclick="openModal()" class="btn-move btn-blue">효율 계산기 보기 ➔</button>
+</div>
+
+</div>
+<div class="footer">원제작자 : 안해 / 수정자 : 하이솔</div>
+</div>
+
+<!-- 일반 모달 -->
+<div id="equipModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 style="color: #3b82f6; margin-bottom: 10px;">⚔️ 혼돈의 주문서 효율 계산기 (일반)</h2>
+        <p style="text-align: center; margin-bottom: 15px; font-size: 0.85rem; color: var(--text-main); font-weight: bold;">
+            등비수열방식으로 만든 계산기입니다<br>
+            <span style="color: #6366f1;">수정이 필요한 부분이 있으면 메세지 주세요!</span>
+        </p>
+
+        <div style="overflow-x: auto;">
+            <table class="equip-table">
+                <thead>
+                    <tr style="background: rgba(59, 130, 246, 0.1);">
+                        <th>지역/기본공격력</th>
+                        <th>현재 공격력 입력</th>
+                        <th>최대 수치</th>
+                        <th>효율 (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="chaosBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 초월 모달 -->
+<div id="transEquipModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeTransModal()">&times;</span>
+        <h2 style="color: #ff0000; margin-bottom: 10px;">⚔️ 혼돈의 주문서 효율 계산기 (초월)</h2>
+        <p style="text-align: center; margin-bottom: 15px; font-size: 0.85rem; color: var(--text-main); font-weight: bold;">
+            초월 전용 계산기입니다<br>
+            <span style="color: #6366f1;">수정이 필요한 부분이 있으면 메세지 주세요!</span>
+        </p>
+
+        <div style="overflow-x: auto;">
+            <table class="equip-table">
+                <thead>
+                    <tr style="background: rgba(59, 130, 246, 0.1);">
+                        <th>지역/기본공격력</th>
+                        <th>현재 공격력 입력</th>
+                        <th>최대 수치</th>
+                        <th>효율 (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="transChaosBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 일반 혼돈 데이터
+    const normalChaosData = [
+        {name: "폐광", base: 450}, {name: "지구방위본부", base: 495},
+        {name: "미나르숲", base: 540}, {name: "미나르계곡", base: 585},
+        {name: "협곡", base: 630}, {name: "아랫마을", base: 670},
+        {name: "니할사막", base: 720}, {name: "마가티아", base: 795},
+        {name: "무릉도원", base: 870}, {name: "황금사원", base: 945},
+        {name: "테마파크", base: 1020}, {name: "사자왕의성", base: 1110},
+        {name: "콜로서스", base: 1200}, {name: "신전", base: 1290},
+        {name: "레헬른", base: 1425}, {name: "츄츄아일랜드", base: 1575},
+        {name: "미래의문", base: 1725}, {name: "소멸의여로", base: 1875},
+        {name: "아르카나", base: 2100}, {name: "모라스", base: 2325},
+        {name: "에스페라", base: 2550}, {name: "문브릿지", base: 2775},
+        {name: "고통의미궁", base: 3000}, {name: "리멘", base: 3300}
+    ];
+
+    // 초월 혼돈 데이터
+    const transChaosData = [
+        {name: "리스항구", base: 1500}, {name: "헤네시스", base: 495},
+        {name: "엘리니아", base: 540}, {name: "커닝시티", base: 585},
+        {name: "페리온", base: 630}, {name: "슬리피우드", base: 670},
+        {name: "골드비치", base: 720}, {name: "커닝스퀘어", base: 795},
+        {name: "무릉도원", base: 870}, {name: "황금사원", base: 945},
+        {name: "테마파크", base: 1020}, {name: "사자왕의성", base: 1110},
+        {name: "콜로서스", base: 1200}, {name: "신전", base: 1290},
+        {name: "레헬른", base: 1425}, {name: "츄츄아일랜드", base: 1575},
+        {name: "미래의문", base: 1725}, {name: "소멸의여로", base: 1875},
+        {name: "아르카나", base: 2100}, {name: "모라스", base: 2325},
+        {name: "에스페라", base: 2550}, {name: "문브릿지", base: 2775},
+        {name: "고통의미궁", base: 3000}, {name: "리멘", base: 3300}
+    ];
+
+    // 최대치 계산
+    function getChaosMax(base) {
+        return Math.floor(base * Math.pow(1.1, 10));
+    }
+
+    function getTransChaosMax(base) {
+        return Math.floor(base * Math.pow(1.1, 10));
+    }
+
+    // 일반 표 생성
+    function renderChaosTable() {
+        const body = document.getElementById('chaosBody');
+        body.innerHTML = normalChaosData.map((item, idx) => {
+            const maxVal = getChaosMax(item.base);
+            return `
+                <tr>
+                    <td>${item.name} (${item.base})</td>
+                    <td><input type="number" class="chaos-input" id="cInp${idx}" oninput="calcChaos(${idx})"></td>
+                    <td id="cMax${idx}">${maxVal.toLocaleString()}</td>
+                    <td class="chaos-res" id="cRes${idx}">0%</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // 일반 계산
+    function calcChaos(idx) {
+        const val = parseFloat(document.getElementById(`cInp${idx}`).value) || 0;
+        const max = getChaosMax(normalChaosData[idx].base);
+        const res = document.getElementById(`cRes${idx}`);
+
+        if (val > 0) {
+            const percent = ((val / max) * 100).toFixed(1);
+            res.innerText = percent + "%";
+            res.style.color = percent >= 95 ? "#f43f5e" : (percent >= 80 ? "#f59e0b" : "#3b82f6");
+        } else {
+            res.innerText = "0%";
+            res.style.color = "#3b82f6";
+        }
+    }
+
+    // 초월 표 생성
+    function renderTransChaosTable() {
+        const body = document.getElementById('transChaosBody');
+        body.innerHTML = transChaosData.map((item, idx) => {
+            const maxVal = getTransChaosMax(item.base);
+            return `
+                <tr>
+                    <td>${item.name} (${item.base})</td>
+                    <td><input type="number" class="chaos-input" id="tInp${idx}" oninput="calcTransChaos(${idx})"></td>
+                    <td id="tMax${idx}">${maxVal.toLocaleString()}</td>
+                    <td class="chaos-res" id="tRes${idx}">0%</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // 초월 계산
+    function calcTransChaos(idx) {
+        const val = parseFloat(document.getElementById(`tInp${idx}`).value) || 0;
+        const max = getTransChaosMax(transChaosData[idx].base);
+        const res = document.getElementById(`tRes${idx}`);
+
+        if (val > 0) {
+            const percent = ((val / max) * 100).toFixed(1);
+            res.innerText = percent + "%";
+            res.style.color = percent >= 95 ? "#f43f5e" : (percent >= 80 ? "#f59e0b" : "#3b82f6");
+        } else {
+            res.innerText = "0%";
+            res.style.color = "#3b82f6";
+        }
+    }
+
+    // 일반 모달 열기/닫기
+    function openModal() {
+        document.getElementById('equipModal').style.display = 'block';
+        renderChaosTable();
+    }
+
+    function closeModal() {
+        document.getElementById('equipModal').style.display = 'none';
+    }
+
+    // 초월 모달 열기/닫기
+    function openTransModal() {
+        document.getElementById('transEquipModal').style.display = 'block';
+        renderTransChaosTable();
+    }
+
+    function closeTransModal() {
+        document.getElementById('transEquipModal').style.display = 'none';
+    }
+
+    // 바깥 클릭 시 닫기
+    window.onclick = function(event) {
+        const normalModal = document.getElementById('equipModal');
+        const transModal = document.getElementById('transEquipModal');
+
+        if (event.target === normalModal) {
+            closeModal();
+        }
+        if (event.target === transModal) {
+            closeTransModal();
+        }
+    };
+
+
+
+
+    // --- 기본 유틸리티 및 기존 로직 (경험치, 환생 등) ---
+    function openModal() { renderChaosTable(); document.getElementById('equipModal').style.display = "block"; }
+    function closeModal() { document.getElementById('equipModal').style.display = "none"; }
+    window.onclick = function(e) { if (e.target == document.getElementById('equipModal')) closeModal(); }
+
+    function toggleDarkMode() {
+        const body = document.body;
+        body.classList.toggle('dark-mode');
+        const isDark = body.classList.contains('dark-mode');
+        document.getElementById('darkText').innerText = isDark ? "라이트 모드" : "야간 모드";
+        document.getElementById('darkIcon').innerText = isDark ? "☀️" : "🌙";
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+
+    if(localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('darkText').innerText = "라이트 모드";
+        document.getElementById('darkIcon').innerText = "☀️";
+    }
+
+    const expTable = [100, 130, 169, 219, 285, 370, 481, 625, 812, 1056, 1267, 1520, 1824, 2181, 2617, 3140, 3768, 4522, 5426, 6512, 7684, 9064, 10685, 12603, 14891, 17557, 20680, 24398, 28798, 33921, 38999, 44948, 51685, 59418, 68299, 78444, 90010, 103511, 118988, 136936, 157476, 180598, 206587, 235574, 267909, 303586, 342608, 385999, 433899, 486984, 545024, 610425, 683673, 765476, 856922, 959646, 1071200, 1199264, 1343150, 1504200, 1684584, 1885427, 2107810, 2353460, 2625480, 2928050, 3265600, 3644770, 4073950, 4561350, 5017485, 5519233, 6061156, 6667271, 7333998, 8067397, 8874136, 9761549, 10737704, 11811474, 12992621, 14291883, 15721071, 17292078, 19017285, 20911813, 22987015, 25262716, 27754088, 30479596, 33459155, 36705070, 40229982, 44048164, 48174657, 52626090, 57419878, 62574194, 68106113, 74038024, 79999185, 86299181, 93051035, 100471936, 108518690, 117200804, 126576868, 136682960, 147569596, 159280564, 171862012, 185451452, 200107584, 215914392, 232971944, 251396100, 271267788, 292638791, 315590015, 340216216, 360819139, 382268286, 404604384, 427880847, 452162496, 477520446, 504046673, 531849473, 561042441, 591748986, 623991925, 657802441, 693213588, 730260403, 768980027, 809410829, 851602488, 895598637, 941446557, 989197352, 1030802083, 1072654128, 1116033384, 1160975384, 1207514657, 1255680437, 1305508262, 1357032708, 1410294346, 1465339066, 1522219127, 1580982665, 1641671628, 1704332094, 1769011548, 1835769938, 1904660736, 1975746373, 2049094239, 2124778983, 2201769089, 2280827852, 2362060963, 2445565400, 2531448016, 2619824937, 2710839934, 2804635331, 2901360743, 3001165178, 3104201785, 3210637847, 3320643374, 3434399964, 3552085967, 3673889203, 3799993871, 3930593646, 4065887392, 4206072871, 4351355786, 4501940020, 4658037621, 4819869860, 4987664652, 5161653239, 5342072432, 5529175325, 5723224351, 5924492337, 6133262032, 6349822523, 6574465424, 6807494041, 7049223803, 7299982755, 7560112065, 7829966548, 8109914219, 8400330788, 8610334053, 8825582404, 9046216960, 9272382384, 9504226939, 9741892613, 9985524933, 10255420416, 10501856076, 10749302520, 10997755063, 11247208989, 11497659723, 11749102819, 12001533988, 12254948987, 12509343721, 12764714077, 13021056091, 13278365993, 13536640183, 13795875288, 1405606227, 14317216271, 14579316278, 14842365622, 15106361606, 15371301729, 15637183652, 15904005103, 16171763879, 16440457893, 16710085136, 16980643799, 17252132068, 17524548329, 17797891174, 18072159241, 18347351228, 18623465923, 18900502153, 19178458807, 19457334874, 19737129378, 20017841363, 20299469997, 20582014547, 20865474315, 21149848623, 21435136840, 21556513946, 21809861654, 22082996579, 22360661577, 22660636600, 22964896549, 23279327097, 23603934053, 23938722764, 24283700152, 24638872453, 24994247042, 25359830747, 25735630508, 26121653363, 26517906563, 26924397357, 27341133117, 27768121203, 28205388492, 28652369218, 29110676231, 29578751044, 30057117499, 30545783787, 31044758143, 31554048715, 32073611348, 32603663404, 33143899871, 33694537272, 34255531728, 34826891203, 35408623669, 36000737023, 36603239228, 37216138216, 37839441893, 38473158066, 39117294647, 39771859666, 40436861160, 41112307277, 41798206136, 42494565803, 43181392387, 43878692823, 44586474064, 45304742976, 46033506391, 46608925221, 47191536786, 47781430996, 48378698883, 48983432619, 49595725527, 50215672096, 50843367998, 51478910097, 52122396474, 52773926430, 53433600510, 54101520516, 54777789523, 55462511892, 56155793290, 56857740707, 57568462465, 58288068246, 59016669099, 59754377463, 60501307181, 61257573521, 62023293190, 62798584355, 63583566659, 64378361243, 65183090758, 65997879393, 66822852885, 67658138546, 68503865278, 69360163594, 70227165639, 71105005209, 71993817775, 72893740497, 73804912253, 74727473656, 75661567077, 76607336665, 77564928374, 78534489978, 79516171103, 80510123242, 81516499782, 82535456030, 83567149230, 84611738595, 85669385328, 86740252644, 87824505802, 88922312125, 90033841026, 91159264039, 92298754840, 93452489275, 94620645391, 95803403459, 97000946002, 98213457827, 99441126050, 100684140125, 101942691877, 103216975525, 104507187719, 105813527566, 107136196661, 108475399119, 109831341608, 111204233378, 112594286295, 114001714874, 115426736310, 116869570514, 118330440145, 119809570647, 121307190280, 122823530158, 124358824285, 125913309589, 127487225959, 129080816283, 130694326487, 132328005568, 133982105637, 13565881958, 137352592982, 139069500395, 140807869150, 142567967514, 144350067108, 146154442947, 147981373484, 149831140652, 151704029910, 153600330284, 155520334413, 157464338593, 159432642825, 161425550861, 163443370246, 165486412374, 167554992529, 169649429936, 171770047810, 173917173408, 176091138075, 178292277301, 180520930767, 182777442402, 185062160432, 187375437437, 189717630405, 192089100785, 194490214545, 196921342227, 199382859005, 201875144742, 204398584052, 206953566352, 209540485932, 212159742006, 214811738781, 217496885516, 220215596585, 222968291542, 225755395186, 228577337626, 231434554347, 234327486276, 237256579854, 240222287102, 243225065691, 246265379012, 249343696250, 252460492453, 255616248609, 258811451716, 262046594863, 265322177299, 268638704515, 271996688321, 275396646925, 278839105012, 282324593825, 285853651247, 289426821888, 293044657162, 296707715376, 300416561818, 304171768841, 307973915952, 311823589901, 315721384775, 319667902084, 323663750860, 327709547746, 331805917093, 335953491057, 340152909695, 344404821066, 348709881329, 353068754846, 357482114282, 361950640710, 366475023719, 371055961515, 375694161034, 380390338047, 385145217273, 389959532489, 394834026645, 399769451978, 404766570128, 409826152254, 414948979158, 420135841397, 425387539414, 430704883657, 436088694703, 441539803387, 447059050929, 452647289066, 458305380179, 464034197431, 469834624899, 475707557710, 481653902182, 487674575959, 493770508158, 499942639510, 506191922504, 512519321536, 518925813055, 525412385718, 531980040539, 538629791046, 545362663434, 552179696727, 557701493694, 563278508631, 568911293717, 574600406654, 580346410721, 586149874828, 592011373576, 597931487312, 603910802185, 609949910207, 616049409309, 622209903402, 628432002436, 634716322461, 641063485685, 647474120542, 653948861747, 660488350365, 667093162207, 673764166307, 680501807869, 687306825948, 694179432108, 701121693150, 708132910081, 715214239182, 722366381574, 729590045390, 736885945843, 744254805302, 751697353355, 759214326888, 766806470157, 774474534859, 782219280207, 790041473010, 797941887740, 805921306617, 813980519683, 822120324880, 830341528129, 838644943410, 847031706773, 855501706773, 864056723840, 872697291079, 881424263990, 890238506630, 899140891696, 908132300613, 917213623619, 926385759855, 935649617454, 945006113628, 954456174765, 964000736512, 973640743877, 983377151316, 993210922829, 1003143032058, 1013174462378, 1023306207002, 1033539269072, 1043874661763, 1054313408380, 1064856542464, 1075505107889, 1086260158968, 1097122760557, 1108093988163, 1119174928045, 1130366677325, 1141670344098, 1153087047539, 1164617918015, 1176264097195, 1188026738167, 1199907005548, 1211906075604, 1224025136360, 1236265387724, 1248628041601, 1261114322017, 1273725465237, 1286462719889, 1299327347088, 1312320620559, 1325443826765, 1338698265032, 1352085247683, 1365606100160, 1379262161161, 1393054782773, 1406985330601, 1421055183907, 1435265735746, 1449618393103, 1464114577034, 1478755722804, 1493543280032, 1508478712833, 1523563499961, 1538799134961, 1554187126310, 1569728997573, 1585426287549, 1601280550425, 1617293355929, 1633466289488, 1649800952383, 1666298961907, 1682961951526, 1699791571041, 1716789486752, 1733957381619, 1751296955435, 1768809924990, 1786498024240, 1804363004482, 1822406634527, 1840630700872, 1859037007881, 1877627377960, 1896403651739, 1915367688257, 1934521365139, 1953866578791, 1973405244579, 1993139297024, 2013070689995, 2033201396895, 2053533410864, 2074068744972, 2094809432422, 2115757526746, 2136915102014, 2158284253034, 2179867095564, 2201665766520, 2223682424185, 2245919248427, 2268378440911, 2291062225320, 2313972847573, 2337112576049, 2360483701810, 2384088538828, 2407929424216, 2432008718458, 2456328805643, 2480892093699, 2505701014636, 2530758024783, 2556065605030, 2581626261081, 2607442523692, 2633516948928, 2659852118418, 2686450639602, 2713315145998, 2740448297458, 2767852780433, 2795531308237, 2823486621319, 2851721487532, 2880238702408, 2909041089432, 2938131500326, 2967512815329, 2997187943483, 3027159822918, 3057431421147, 3088005735358, 3118885792712, 3150074650639, 3181575397145, 3213391151117, 3245525062628, 3277980313254, 3310760116387, 3343867717551, 3377306394726, 3411079458673, 3445190253260, 3479642155793, 3514438577351, 3549582963124, 3585078792756, 3620929580683, 3657138876490, 3693710265255, 3730647367907, 3767953841586, 3805633380002, 3843689713802, 3882126610940, 3920947877050, 3960157355820, 3999758929378, 4039756518672, 4080154083859, 4120955624698, 4162165180945, 4203786832754, 4245824701082, 4288282948092, 4331165777573, 4374477435349, 4418222209703, 4462404431800, 4507028476118, 4552098760879, 4597619748488, 4643595945972, 4690031905432, 4736932224487, 4784301546731, 4832144562199, 4880466007821, 4929270667899, 4978563374578, 5028349008324, 5078632498407, 5129418823391, 5180713011625, 5232520141741, 5284845343159, 5337693796590, 5391070734556, 5444981441902, 5499431256321, 5554425568884, 5609969824573, 5666069522818, 5722730218047, 5779957520227, 5837757095429, 5896134666384, 5955096013048, 6014646973178, 6074793442910, 6135541377339, 6196867911112, 6258865759023, 6321454416614, 6384668960780, 6448515650388, 6513000806891, 6578130814960, 6643912123110, 6710351244341, 6777454756785, 6845229304352, 6913681597396, 6982818413370, 7052646597504, 7123173063479, 7194404794113, 7266348842055, 7339012330475, 7412402453780, 7486526478318, 7561391743101, 7637005660532, 7713375717137, 7790509474309, 7868414569052, 7947098714742, 8026569701890, 8106835398909, 8187903752898, 8269782790427, 8352480618331, 8436005424514, 8520365478759, 8605569133547, 8691624824882, 8778541073131, 8866326483863, 8954989748701, 9044539646188, 9134985042650, 9226334893077, 9318598242007, 9411784224427, 9505902066672, 9600961087338, 9696970698212, 9793940405194, 9891879809246, 9990798607338, 10090706593412, 10191613659346, 10293529795939, 10396465093899, 10500429744838, 10605434042286, 10711488382709, 10818603266536, 10926789299201, 11036057192193, 11146417764115, 11257881941757, 11370460761174, 11484165368786, 11599007022474, 11714997092698, 11832147063625, 11950468534262, 12069973219604, 12190672951800, 12312579681318, 12435705478132, 12560062532913, 12685663158242, 12812519789824, 12940644987723, 13070051437600, 13200751951976, 13332759471496, 13466087066211, 13600747936873, 13736755416242, 13874122970404, 14012864200108, 14152992842109, 14294522770530, 14437467998235, 14581842678218, 14727661105000, 14874937716050, 15023687093211, 15173923964143, 15325663203784, 15478919835822, 15633709034180, 15790046124522, 15947946585767, 16107426051625, 16268500312141, 163431185315263, 16595497168415, 16761452140099, 16929066661500, 17098357328115, 17269340901396, 17442034310410, 17616454653515, 17792619200050, 17970545392050, 18150250845971, 18331753354430, 18515070887975, 18700221596854, 18887223812823, 19076096050951, 19266857011461, 19459525581575, 19654120837391, 19850662045765, 20049168666223, 20249660352885, 20452156956414, 20656678525978, 20863245311238, 21071877764350, 21282596541994, 21495422507414, 21710376732488, 21927480499813, 22146755304811, 22368222857859, 22591905086437, 22817824137302, 23046002378675, 23276462402462, 23509227026486, 23744319296751, 23981762489719, 24221580114616, 24463795915762, 24708433874920, 24955518213669, 25205073395805, 25457124129764, 25711695371061, 25968812324772, 26228500448019, 26490785452500, 26755693307025, 27023250240095, 27293482742496, 27566417569921, 27842081745620, 28120502563076, 28401707588707, 28685724664594, 28972581911240, 29262307730352, 29554930807656, 29850480115733, 30148984916890, 30450474766059, 30754979513719, 31062529308857, 31373154601945, 31686886147965, 32003755009444, 32323792559539, 32647030485134, 32973500789985, 33303235797885, 33636268155864, 33972630837423, 34312357145797, 34655480717255, 35002035524428, 35352055879672, 35705576438469, 36062632202853, 36423258524882, 36787491110131, 37155366021232, 37526919681444, 37902188878259, 38281210767041, 38664022874712, 39050663103459, 39441169734494, 39835581431838, 40233937246157, 40636276618618, 41042639384805, 41453065778653, 41867596436439, 42286272400804, 42709135124812, 43136226476060, 43567588740820, 44003264628229, 44443297274511, 44887730247256, 45336607549729, 45789973625226, 46247873361478, 46710352095093, 47177455616044, 47649230172204, 48125722473926, 48606979698666, 49093049495652, 49583979990609, 50079819790515, 50580617988420, 51086424168304, 51597288409987, 52113261294087, 52634393907028, 53160737846098, 53692345224559, 54229268676805, 54771561363573, 55319276977209, 55872469746981, 56431194444451, 56995506388895, 57565461452784, 58141116067312, 58722527227985, 59309752500268, 59902850025265, 60501878525520, 61106897310775, 61717966283883, 62335145946722, 62958497406189, 63588082380251, 64223963204054, 64866202836094, 65514864864455, 66170013513100, 66831713648231, 675000130784713, 68175031092560, 68856781403486, 69545349217521, 70240802709696, 70943210736793, 71652642844161, 72369169272602, 73092860965328, 73823789574982, 74562027470731, 75307647745439, 76060724222893, 76821331465122, 77589544779773, 78365440227571, 79149094629847, 79940585576145, 80739991431907, 81547391346226, 82362865259688, 83186493912285, 84018358851408, 84858542439922, 85707127864321, 86564199142964, 87429841134394, 88304139545738, 89187180941195, 90079052750607, 90979843278113, 91889641710895, 92808538128003, 93736623509284, 94673989744376, 95620729641820, 96576936938238, 97542706307621, 98518133370697, 99503314704404, 100498347851448, 101503331329962, 102518364643262, 103543548289695, 104578983772592, 105624773610318, 106681021346421, 107747831559885, 108825309875484, 109913562974239, 111012698603981, 112122825590021, 113244053845921, 114376494384380, 115520259328224, 116675461921506, 117842216540721, 119020638706129, 120210845093190, 121412953544122, 122627083079563, 123853353910359, 125091887449462, 126342806323957, 127606234387197, 128882296731069, 130171119698379, 131472830895363, 132787559204317, 134115434796360, 135456589144323, 136811155035767, 138179266586124, 139561059251986, 140956669844505, 142366236542951, 143789898908380, 145227798797464, 146680075876438, 148146876635203, 149628345401555, 151124628855570, 152635875144126, 154162233895567, 155703856234523, 157260894796868, 158833503744837, 160421838782285, 162026057170108, 163646317741809, 165282780919228, 166935608728420, 168604964815704, 170291041446386, 171993924608500, 173713863854585, 175451002493131, 177205512518062, 178977567643242, 180767343319675, 182575016752872, 184400766920400, 186244774589604, 188107222335500, 189988294558855, 191888177504444, 193807059279488, 195745129872283, 197702581171006, 199679606982716, 201676403052543, 203693167083069, 205730098753900, 207787399741439, 209865273738853, 211963926476241, 214083565741004, 216224401398414, 218386645412398, 220570511866522, 222776216985187, 225003979155039, 227254018946590, 231821824727416, 234140042974690, 236481443404437, 238846257838481, 241234720416866, 243647067621035, 246083538297245, 248544373680218, 251029817417020, 253540115591190, 256075516747102, 258636271914573, 261222634633719, 263834860980056, 266473209589857, 269137941685755, 271829321102613, 274547614313639, 277293090456775, 280066021361343, 282866681574956, 285695348390706, 288552301874613, 291437824893359, 294352203142293, 297295725173716, 300268682425453, 303271369249708, 306304082942205, 309367123771627, 312460795009343, 315585402959436, 318741256989031, 321928669558921, 325147956254510, 328399435817055, 331683430175226, 335000264476978, 338350267121748, 341733769792965, 345151107490895, 348602618565804, 352088644751462, 355609531198977, 359165626510967, 362757282776076, 366384855603837, 370048704159875, 373749191201474, 377486683113489, 381261549944624, 385074165444070, 388924907098511, 392814156169496, 396742297731191, 400709720708503, 404716817915588, 408763986094744, 412851625955691, 416980142215248, 421149943637400, 425361443073774, 429615057504512, 433911208079557, 438250320160353, 442632823361956, 447059151595576, 451529743111532, 456045040542647, 460605490948074, 465211545857554, 469863661316130, 474562297929291, 479307920908584, 484101000117670, 488942010118847, 493831430220035, 498769744522236, 503757441967458, 508795016387133, 513882966551004, 519021796216514, 524212014178679, 529454134320466, 534748675663671, 540096162420307, 545497124044510, 550952095284955, 556461616237805, 562026232400183, 567646494724185, 573322959671427, 579056189268141, 584846751160822, 590695218672431, 596602170859155, 602568192567747, 608593874493424, 614679813238358, 620826611370742, 627034877484449, 633305226259294, 639638278521887, 646034661307106, 652495007920177, 659019957999379, 665610157579372, 672266259155166, 678988921746718, 685778810964185, 692636599073827, 699562965064565, 706558594715211, 713624180662363, 720760422468986, 727968022669376, 735247706960613, 742600184030219, 750026185870521, 757526447729227, 765101712206519, 772751272328584, 780480256621870, 788285059188089, 796167909779970, 804129588877769, 812170884766547, 820292593614213, 828495519550355, 836780474745858, 845148279493317, 853599762288250, 862135759911132, 870757117510244, 879464688852346, 888259335572200, 897141928927922, 906113348217201, 915174481699373, 924326226516367, 933569488781530, 942905183869346, 952334235506039, 961857577861100, 971476153639711, 981190928151768, 991002825271140, 1000912852571140, 1010921981096850, 1021031200907828, 1031241512916906, 1041553928046075, 1051969467326536, 1062489161999801, 1073114053619799, 1083845194155997, 1094683646097557, 1105630482558533, 11116686787384118, 1127853655257960, 1139132191810539, 1150523513728645, 1162028748865931, 1173649036354590, 1185385526718136, 1197239381985318, 1209211775805171, 1221303893563223, 1233516932498855, 1245852101823844, 1258310622842082, 1270893729070503, 1283602666361208, 1296438693024820, 1309403079955068, 1322497110754619, 1335722081862165, 1349079302680787, 1362570095707595, 1376195796664671, 1389957754631318, 1403857332177631, 1417895905499407, 1432074864554401, 1446395613199945, 1460859569331945, 1475468165025264, 1490222846675517, 1505125075142272, 1520176325893695, 1535378089152632, 1550731870044158, 1566239188744600, 1581901580632046, 1597720596438366, 1613697802402750, 1629834780426777, 1646133128231045, 1662594459513356, 1679220404108489, 1696012608149574, 1712972734231070, 1730102461573381, 1747403486189114, 1764877521051006, 1782526296261516, 1800351559224131, 1818355074816372, 1836538625564536, 1854904011820181, 1873453051938383, 1892187582457767, 1911109458282345, 1930220552865168, 1949522758393820, 1969017985977758, 1988708165837536, 2008595247495911, 2028681199970870, 2048968011970579, 2069457692090285, 2090152269011188, 2111053791701300, 2132164329618313, 2153485972914496, 2175020832643641, 2196771040970077, 2218738751379778, 2240926138893576, 2263335400282512, 2285968754285337, 2308828441828190, 2331916726246472, 2355235893508937, 2378788252444026, 2402576134968467, 2426601896318151, 2450867915281333, 2475376594434146, 2500130360378488, 2525131663982273, 2550382980622096, 2575886810428317, 2601645678532600, 2627662135317926, 2653938756671105, 2680478144237816, 2707282925680194, 2734355754936996, 2761699312486366, 2789316305611230, 2817209468667342, 2845381563354016, 2873835378987556, 2902573732777431, 2931599470105206, 2960915464806258, 2990524619454320, 3020429865648863, 3050634164305352, 3081140505948405, 3111951911007889, 3143071430117968, 3174502144419148, 3206247165863339, 3238309637521973, 3270692733897193, 3303399661236165, 3336433657848526, 3369797994427012, 3403495974371282, 3437530934114995, 3471906243456145, 3506625305890706, 3541691558949613, 3577108474539109, 3612879559284500, 3649008354877345, 3685498438426119, 3722353422810380, 3759576957038484, 3797172726608869, 3835144453874957, 3873495898413707, 3912230857397844, 3951353165971822, 3990866697631541, 4030775364607856, 4071083118253935, 4111793949436474, 4152911888930839, 4194441007820148, 4236385417898349, 4278749272077333, 4321536764798106, 4364752132446087, 4408399653770548, 4452483650308254, 4497008486811336, 4541978571679450, 4587398357396245, 4633272340970207, 4679605064379909, 4726401115023708, 4773665126173945, 4821401777435684, 4869615795210041, 4918311953162141, 4967495072693762, 5017170023420700, 5067341723654907, 5118015140891456, 5169195292300371, 5220887245223375, 5273096117675609, 5325827078852365, 5379085349640889, 5432876203137298, 5487204965168671, 5542077014820358, 5597497784968562, 5653472762818248, 5710007490446431, 5767107565350895, 5824778641004404, 5883026427414448, 5941856691688593, 6001275258605479, 6061288011191534, 6121900891303449, 6183119900216484, 6244951099218649, 6307400610210836, 6370474616312944, 6434179362476073, 6498521156100834, 6563506367661842, 6629141431338460, 6695342845651845, 6762387174108364, 6830011045849448, 6898311156307943, 6967294267871022, 7036967210549732, 7107336882655229, 7178410251481781, 7250194353996599, 7322696297536565, 7395923260511931, 7469882493117050, 7544581318048221, 7620027131228703, 7696227402540990, 7773189676566400, 7850921573332064, 7929430789065385, 8008725096956039, 8088812347925599, 8169700471404855, 8251397476118904, 8333911450880093, 8417250565388894, 8501423071042783, 8586437301753211, 8672301674770743, 8759024691518451, 8846614938433636, 8935081087817972, 9024431898696152, 9114676217683114, 9205822979859946, 9297881209658546, 9390860021755132, 9484768621972684, 9579616308192410, 9675412471274334, 9772166595987078, 9869888261946948, 9968587144566418, 10068273016012082, 10168955746172202, 10270645303633924, 10373351756670264, 10477085274236966, 10581856126979336, 10687674688249130, 10794551435131622, 10902496949482938, 11011521918977768, 11121637138167546, 11232853509549222, 11345182044644714, 11458633865091162, 11573220203742074, 11688952405779494, 11805841929837290, 11923900349135664, 12043139352627020, 12163570746153290, 12285206453614824, 12408058518150972, 12532139103332482, 12657460494365806, 12784035099309464, 12911875450302558, 13040994204805584, 13171404146853640, 13303118188322176, 13436149370205398, 13570510863907452, 13706215972546526, 13843278132271992, 13981710913594712, 14121528022730660, 14262743302957966, 14405370735987546, 14549424443347422, 14694918687780896, 14841867874658706, 14990286553405294, 15140189418939348, 15291591313128742, 15444507226260030, 15598952298522630, 15754941821507856, 15912491239722934, 16071616152120164, 162323332313641366, 16394655636777780, 16558602193145558, 16724188215077014, 16891430097227784, 17060344398200062, 17230947842182062, 17403257320603882, 17577289893809920, 17753062792748020, 17930593420675500, 18109899354882256, 18290998348431080, 18473908331915392, 18658647415234548, 18845233889386892, 19033686228280760, 19224023090563568, 19416263321469204, 19610425954683896, 19806530214230736, 20004595516373044, 20204641471536776, 20406687886252144, 20610754765114664, 20816862312765812, 21025030935893472, 21235281245252408, 21447634057704932, 21662110398281980, 21878731502264800, 22097518817287448, 22318494005460324, 22541678945514928, 22767095734970076, 22994766692319776, 23224714359242972, 23456961502835400, 23691531117863756, 23928446429042392, 24167730893332816, 24409408202266144, 24653502284288804, 24900037307131692, 25149037680203008, 25400528057005040, 25654533337575092, 25911078670950844, 261701894572236956, 26431891352236956, 26696210265759324, 26963172368416916, 27232804092101084, 27505132133022096, 27780183454352316, 28057985288895840, 28338565141784800, 28621950793202648, 28908170301134676, 29197252004146024, 29489224524187484, 29784116769429360, 30081957937123652, 30382777516494888, 30686607134457936, 30993471344657936, 31303406058022200, 31616440118602424, 31932604519788448, 32251930564986332, 32574449836706196, 32900194313035984, 33229196313035984, 33561488276166344, 33897103158928008, 34236074190517288, 34578434932422460, 34924219281746684, 35273461474564152, 35626196089309792, 35982458050202892, 36342282630704920, 36705705457011968, 37072762511582088, 37443490136697912, 37817925038064888, 38196104288445536, 38578065331329992, 38963845984643296, 39353484444489728, 39747019288934624, 401445489343182208, 4054593720408632, 40951393720408632, 41360907657612720, 41774516734188848, 42192261901530736, 42614184520546040, 430403265751504, 43470729629409016, 43905436925703104, 44344491294960136, 44787936207909736, 45235815569988832, 45688173725688720, 46145055462945608, 46606506017575064, 47072571077750816, 47543296788523828, 48018729756413608, 48498917053977744, 48983906224517520, 49473745286762696, 49968482739630320, 50468167567026624, 50972849242696888, 51482577735123856, 51997403512475096, 52517377547599848, 53042551323075848, 53572976836306608, 54108706604669672, 54649793670716368, 55196291607423536, 55748254523497768, 56305737068732744, 56868794439420072, 57437482383814272, 58011857207652416, 58591975779728944, 59177895537526232, 59769674492901496, 60367371237830512, 60971044950208816, 61580755399710904, 62196562953708016, 62818528583245096, 63446713869077544, 64081181007768320, 64721992817846000, 65369212746024464, 66022904873484712, 66683133922219560, 6734995261441760, 68023464914056176, 68703699563196736, 69390736558828704, 70084643924416992, 70785490363661160, 71493345267297776, 72208278719970752, 72930361507170464, 73659665122242176, 74396261773464592, 75140224391199232, 75891626635111232, 76650542901462352, 77417048330476976, 78191218813781744, 78973131001919568, 79762862311938768, 80560490935058160, 81366095844408736, 82179756802852832, 83001554370881360, 83831569914590176, 84669885613736080, 85516584469873440, 86371750314572176, 87235467817717904, 88107822495895088, 88988900720854032, 89878789728062576, 90777577625343200, 91685353401596640, 92602206935612608, 93528229004968736, 94463511295018432, 95408146407968624, 9636222782048304, 97325850150768784, 98299108652276480, 99282099738799248, 100274920736187248, 101277669943549120, 102290446642984608, 103313351109414448, 104346484620508592, 105389949466713680, 106443848961380816, 107508287450994624, 108583370325504576, 109669204028759616, 110765896069047216, 111873555029737696, 112992290580035072, 114122213485835424, 115263435620693776, 116416069976900720, 117580230676669728, 118756032983436432, 119943593313270800, 121143029246403504, 122354459538867536, 123578004134256208, 124813784175598768, 126061922017354752, 127322541237528304, 128595766649903584, 129881724316402624, 131180541559566656, 132492346975162320, 133817270444913952, 135155443149363088, 136506997580856720, 137872067556665296, 139250788232231952, 140643296114554272, 142049729075699808, 143470226366456800, 144904928630121376, 146353977916422592, 147817517695586816, 149295692872542688, 150788649801268128, 152296536299280800, 153819501662273600, 155357696678896352, 156911273645685312, 158480386382142176, 160065190245963584, 161665842148423232, 163282500569907456, 164915325575606528, 166564478831362592, 168230123619676224, 169912424855872992, 171611549104431712, 173327664595476032, 175060941241430784, 176811550653845088, 178579666160383552, 180365462821987392, 182169117450207264, 183990808624709344, 185830716710956448, 187689023878066016, 189565914116846688, 191461573258015168, 193376188990595328, 195309950880501280, 197263050389306304, 199235680893199360, 201228037702131360, 203240318079152672, 205272721259944192, 207325448472543648, 209398702957269088, 211492689986841792, 213607616886710208, 215743693055577312, 217901129986133088, 220080141285994432, 222280942698854368, 224503752125842912, 226748789647101344, 229016277543572352, 231306440319008064, 233619504722198144, 235955699769420128, 238315256767114336, 240698409334785472, 243105393428133344, 245536447362414688, 247991811836038848, 250471729954399232, 252976447253943232, 255506211726482656, 258061273843747488, 260641886582184960, 263248305448006816, 265880788502486880, 268539596387511744, 271224992351386848, 273937242274900704, 276676614697649728, 279443380844626240, 282237814653072512, 285060192799603232, 287910794727599264, 290789902674875264, 293697801701624000, 296634779718640256, 299601127515826688, 302597138790984960, 305623110178894784, 308679341280683712, 311766134693490560, 314883796340008259760, 318032634004082470, 321212960340838080, 324425089944246464, 327669340843688960, 330946034252125824, 334255494594647104, 337598049540593600, 340974030035999552, 344383770336359552, 347827608039723136, 351305884120120384, 354818942961321600, 358367132390934848, 361950803714844224, 365570311751992640, 369226014869512576, 372918275018207680, 376647457768389760, 380413932346073664, 384218071669534400, 388060252386229760, 391940854910092032, 395860263459192960, 399818866093784896, 403817054754722752, 407855225302269952, 411933777555292672, 416053115330845632, 420213646484154112, 424415782948995648, 428659940778485632, 432946540186270464, 437276005588133184, 441648765644014528, 446065253300454656, 450525905833459200, 455031164891793792, 459581476540711744, 464177291306118848, 468819064219180032, 473507254861371840, 478242327409985536, 483024750684085376, 487854998190926208, 492733548172835456, 497660883654563840, 502637492491109504, 507663867416020608, 512740506090180800, 517867911151082624, 523046590262593472, 528277056165219392, 533559826726871616, 538895424994140352, 544284379244081792, 549727223036522624, 555224495266887872, 560776740219556736, 566384507621752320, 572048352697969856, 577768836224949504, 583546524587198976, 589381989833070976, 595275809731401728, 601228567828715776, 607240853507002880, 613313262042072960, 619446394662493696, 625640858609118592, 631897267195209728, 638216239867161856, 644598402265833472, 651044386288491776, 657554830151376640, 664130378452890368, 670771682237419264, 677479399059793408, 684254193050391296, 691096734980895232, 698007702330704128, 704987779354011136, 712037657147551232, 719158033719026688, 726349614056216960, 733613110196779136, 740949241298746880, 748358733711734400, 755842321048851712, 763400744259340288, 771034751701933696, 778745099218953088, 786532550211142656, 794397875713254144, 802341854470386688, 810365273015090560, 818468925745241472, 826653615002693888, 834920151152720896, 843269352664248064, 851702046190890496, 860219066652799360, 868821257319327360, 877509469892520704, 886284564591445888, 895147410237360384, 904098884339734016, 913139873183131392, 922271271914962688, 931493984634112384, 940808924480453504, 950217013725257984, 959719183862510592, 969316375701135744, 979009539458147072, 988799634852728576, 998687631201255808, 1008674507513268352, 1018761252528840192, 1028948865114285056, 1039238353765427968, 1049630737303082240, 1060127044676113024, 1070728315122874112, 1081435598274102912, 1092249954256843904, 1103172453799412352, 1114204178337406464, 1125346220120780544, 1136599682321988352, 1147965679145208192, 1159445335936660224, 1171039789296026880, 1182750187188987136, 1194577689060877056, 1206523465951485952, 1218588700611000832, 1230774587617110784, 1243082333493281792, 1255513156828214528, 1268068288394966400, 1280748971280461568, 1293556460993266176, 1306492025603198976, 1319556945859230976, 1332752515317823232, 1346080040471001600, 1359540840875711744, 1373136249284468992, 1386867611777313792, 1400736287895086848, 1414743650774037760, 1428891087281778176, 1443179998154596096, 1457611798136142080, 1472187916117503488, 1486909795278678528, 1501778893231465216, 1516796682163779840, 1531964648985417728, 1547284295475271936, 1562757138430024704, 1578384709814324992, 1594168556912468224, 1610110242481592832, 1626211344906408704, 1642473458355472896, 1658898192939027712, 1675487174868418048];
+
+    function toggleSkill2() {
+        const check = document.getElementById('hSkill2Check');
+        const fields = document.getElementById('skill2Fields');
+        if(fields) fields.style.display = check.checked ? 'block' : 'none';
+    }
+
+    function calculateAll() {
+        // [경험치 계산기 로직]
+        const cur = Math.max(1, parseInt(document.getElementById('curLv').value) || 1);
+        const tar = Math.min(expTable.length + 1, parseInt(document.getElementById('tarLv').value) || 1);
+        let expMInput = parseFloat(document.getElementById('expMin').value) || 0;
+        const tamboMultiplier = parseFloat(document.getElementById('tamboSelect').value) || 1;
+        const resTimeLabel = document.getElementById('resTimeLabel');
+        
+        if(tamboMultiplier > 1) { resTimeLabel.innerText = "⌛ 예상 종료 시간"; resTimeLabel.style.color = "#f43f5e"; } 
+        else { resTimeLabel.innerText = "⌛ 남은 사냥 시간"; resTimeLabel.style.color = "inherit"; }
+        
+        const finalExpMin = expMInput * tamboMultiplier;
+        const expM = finalExpMin * 100000000;
+        const sB = parseFloat(document.getElementById('spBonus').value) || 0;
+        let totalNeeded = 0;
+        if (tar > cur) { for (let i = cur - 1; i < tar - 1; i++) { if (expTable[i]) totalNeeded += expTable[i]; } }
+        const remMin = totalNeeded / expM;
+        document.getElementById('resTime').innerText = formatTimeOutput(remMin);
+        
+        if (remMin > 0 && remMin !== Infinity) {
+            const now = new Date();
+            const finishDate = new Date(now.getTime() + (remMin * 60000));
+            const ampm = finishDate.getHours() >= 12 ? '오후' : '오전';
+            let hours = finishDate.getHours() % 12 || 12;
+            const minutes = finishDate.getMinutes().toString().padStart(2, '0');
+            document.getElementById('resFinishTime').innerText = remMin >= 1440 ? `${finishDate.getMonth() + 1}월 ${finishDate.getDate()}일 ${ampm} ${hours}시 ${minutes}분` : `${ampm} ${hours}시 ${minutes}분`;
+        } else document.getElementById('resFinishTime').innerText = "-";
+        document.getElementById('resSP').innerText = (tar * 3 * (1 + sB / 100)).toFixed(2);
+
+        // [환생 플래너 로직]
+        const pTamboMultiplier = parseFloat(document.getElementById('pTamboSelect').value) || 1;
+        const tierLim = parseInt(document.getElementById('pTier').value);
+        const transL = parseInt(document.getElementById('pTrans').value) || 0;
+        const currentMax = tierLim + transL;
+        const hasSp = parseFloat(document.getElementById('pHasSp').value) || 0;
+        const pExpM = (parseFloat(document.getElementById('pExpMin').value) || 1) * pTamboMultiplier * 100000000;
+        const pSpB = parseFloat(document.getElementById('pSpBonus').value) || 0;
+        const dCnt = parseInt(document.getElementById('pDailyCnt').value) || 1;
+        const dTime = parseFloat(document.getElementById('pDailyTime').value) || 0;
+        const limitMinPerRun = (dTime * 60) / dCnt;
+        const expLimitPerRun = pExpM * limitMinPerRun;
+        let reachLv = 1, requiredExpToReach = 0;
+        for (let i = 0; i < expTable.length; i++) {
+            if (requiredExpToReach + expTable[i] <= expLimitPerRun && (i + 2) <= currentMax) { 
+                requiredExpToReach += expTable[i]; reachLv = i + 2; 
+            } else break;
+        }
+        document.getElementById('resRebornLv').innerText = `Lv.${reachLv}`;
+        document.getElementById('resRebornTime').innerText = reachLv > 1 ? `${(requiredExpToReach / pExpM).toFixed(0)}분` : `0분`;
+        const dailyTotalSp = (reachLv * 3) * (1 + pSpB / 100) * dCnt;
+        document.getElementById('resRebornSp').innerText = dailyTotalSp.toLocaleString(undefined, {maximumFractionDigits: 1});
+
+        // [사냥 효율 로직]
+        const frameDelay = 0.055;
+        const bCd = parseFloat(document.getElementById('hCd').value) || 0.9;
+        const cdr = Math.min(50, parseFloat(document.getElementById('hCdr').value) || 0);
+        const stoneVal = parseFloat(document.getElementById('hStone').value) || 0;
+        const tBase = parseInt(document.getElementById('hTier').value);
+        const isSkill2 = document.getElementById('hSkill2Check').checked;
+        const actK = parseInt(document.getElementById('hActual').value) || 0;
+        const auraLv = parseInt(document.getElementById('hAura').value) || 0;
+        const soulLv = parseInt(document.getElementById('hSoul').value) || 0;
+
+        let finalExtra = isSkill2 ? (parseInt(document.getElementById('hTrans').value) || 0) * 2 : (parseInt(document.getElementById('hTrans').value) || 0);
+        const realCd1 = Math.max(0.1, (bCd * (1 - cdr / 100)) - stoneVal) + frameDelay;
+        let maxK = (60 / realCd1) * (tBase + finalExtra);
+        
+        if (isSkill2) {
+            const realCd2 = Math.max(0.1, ((parseFloat(document.getElementById('hCd2').value) || 0.97) * (1 - cdr / 100)) - stoneVal) + frameDelay;
+            maxK += (60 / realCd2) * (12 + (parseInt(document.getElementById('hTarget2').value) || 0));
+        }
+        if (auraLv > 0) maxK += (60 / (Math.max(0.1, (1.0 - (auraLv - 1) * 0.02) * (1 - cdr / 100)) + frameDelay)) * (6 + (auraLv - 1));
+        if (soulLv > 0) maxK += (60 / (Math.max(0.1, (1.0 - (soulLv - 1) * 0.02) * (1 - cdr / 100)) + frameDelay)) * (6 + (soulLv - 1));
+
+        document.getElementById('hMax').innerText = Math.floor(maxK).toLocaleString() + "마리";
+        document.getElementById('hEff').innerText = maxK > 0 ? ((actK / maxK) * 100).toFixed(1) + "%" : "0%";
+    }
+
+    function cvtTime() {
+        const val = parseFloat(document.getElementById('tVal').value) || 0;
+        const unit = document.getElementById('tUnit').value;
+        let s = unit==='sec'?val:unit==='min'?val*60:unit==='hour'?val*3600:val*86400;
+        document.getElementById('vDay').innerText = Math.floor(s/86400).toLocaleString();
+        document.getElementById('vHour').innerText = Math.floor((s%86400)/3600);
+        document.getElementById('vMin').innerText = Math.floor((s%3600)/60);
+        document.getElementById('vSec').innerText = Math.floor(s%60);
+    }
+
+    function formatTimeOutput(m) {
+        if (!m || m === Infinity || m <= 0) return "0분";
+        const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), min = Math.floor(m % 60);
+        return (d > 0 ? d + "일 " : "") + (h > 0 ? h + "시간 " : "") + min + "분";
+    }
+
+    window.onload = () => { calculateAll(); cvtTime(); toggleSkill2(); };
+</script>
+</body>
+</html>
